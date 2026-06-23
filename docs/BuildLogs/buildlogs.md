@@ -1,4 +1,4 @@
-# Session 1
+# Session 1 : Dynamic Array
 
 **Date:** June 23  
 **Duration:** 90 minutes
@@ -17,7 +17,7 @@ Gained a basic understanding of dynamic memory allocation and deallocation. Unde
 
 
 
-# Session 2
+# Session 2 : Dynamic Array
 
 **Date:** June 23  
 **Duration:** 80 minutes
@@ -38,3 +38,36 @@ I understood the difference between memory allocation and object initialization.
 - Placement New can be used to manually call a constructor on allocated memory.
 - When using Placement New, the destructor must also be called manually before freeing the memory.
 
+
+
+# Session 3 : Linked List 
+
+## Date: June 23  
+**Duration:** 45 minutes  
+
+---
+
+## Goal  
+Implement `insertFront()`, `insertBack()`,`display()` for the singley linked list
+
+---
+
+## Problem Encountered  
+`insertBack()` crashed when the list was empty — I forgot to handle the case where `head` is `nullptr` before trying to traverse.
+
+---
+
+## What I Tried  
+
+- Added an `if (!head)` check at the start of `insertBack()` to set `head = node` directly when the list is empty.  
+- Used the `while (curr->next != nullptr)` loop to walk to the last node when the list is not empty.  
+- Tested inserting one element first, then multiple elements using `insertBack()`.
+
+---
+
+## Outcome  
+Both functions now work correctly.
+
+- `insertFront()` adds elements in reverse order  
+- `insertBack()` maintains insertion order  
+- `currentSize` increments properly in both cases  
