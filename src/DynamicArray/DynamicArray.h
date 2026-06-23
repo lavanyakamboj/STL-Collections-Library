@@ -1,53 +1,172 @@
 #pragma once
+
 #include <iostream>
-#include "../utils/ErrorHandler.h"
+#include <cstdlib> // used for malloc, free
+#include <new>     // used for placement new
+#include "../utils/ErrorHandler.h"   // ErrorHandler file is called
 
 template <typename T>
 class DynamicArray{
 private:
-    T* data;
+    T *data;
     int currentSize;
     int currentCapacity;
-    void resize(){
+
+    void destroyElements(){
+        for(int i = 0; i < currentSize; i++){
+            data[i].~T();
+        }
+    }
+
+    // resize logic -- Double the capacity
+    bool resize(){
         int newCapacity = currentCapacity * 2;
-        T* newData = (T*)malloc(sizeof(T) * newCapacity);
+        T *newData = static_cast<T *>(malloc(sizeof(T) * newCapacity));
         if (!newData){
             ErrorHandler::allocationFailed("resize");
-            return;
+            return false;
         }
         for (int i = 0; i < currentSize; i++){
-            newData[i] = data[i];
+            new (&newData[i]) T(data[i]);
         }
+        destroyElements();
         free(data);
         data = newData;
         currentCapacity = newCapacity;
+        return true;
     }
 
 public:
-    DynamicArray() {
+    //default constructor 
+    DynamicArray(){
         currentSize = 0;
         currentCapacity = 4;
-        data = (T*)malloc(sizeof(T) * currentCapacity);
-        if (!data) {
+        data = (T *)malloc(sizeof(T) * currentCapacity);
+        if (data == nullptr){
             ErrorHandler::allocationFailed("constructor");
+            currentCapacity = 0;
         }
     }
 
-    ~DynamicArray() {
+    // Copy Constructor
+    DynamicArray(const DynamicArray &other){
+        currentSize = other.currentSize;
+        currentCapacity = other.currentCapacity;
+        data = (T *)malloc(sizeof(T) * currentCapacity);
+        if (data == nullptr){
+            ErrorHandler::allocationFailed("copy constructor");
+            currentSize = 0;
+            currentCapacity = 0;
+            return;
+        }
+        for (int i = 0; i < currentSize; i++){
+            new (&data[i]) T(other.data[i]);
+        }
+    }
+
+    // Copy Assignment Operator
+    DynamicArray &operator=(const DynamicArray &other){
+        if (this == &other){
+            return *this;
+        }
+        T *newData = (T *)malloc(sizeof(T) * other.currentCapacity);
+        if (newData == nullptr){
+            ErrorHandler::allocationFailed("assignment operator");
+            return *this;
+        }
+
+        for (int i = 0; i < other.currentSize; i++){
+            new (&newData[i]) T(other.data[i]);
+        }
+
+        destroyElements();
+        free(data);
+
+        data = newData;
+        currentSize = other.currentSize;
+        currentCapacity = other.currentCapacity;
+        return *this;
+    }
+
+    // Destructor
+    ~DynamicArray()
+    {
+        destroyElements();
         free(data);
     }
 
-    void append(const T& value) {
-        if (currentSize == currentCapacity) {
-            resize();
+    // Add element at end
+    void append(const T &value){
+        if (currentSize == currentCapacity){
+            if (!resize()){
+                return;
+            }
         }
-        data[currentSize] = value;
+        
+        new (&data[currentSize]) T(value);
         currentSize++;
     }
 
-    void display() const {
-        for (int i = 0; i < currentSize; i++) {
+    // Insert at specific position
+    void insert(int index, const T &value){
+        if (index < 0 || index > currentSize){
+            ErrorHandler::invalidIndex(index, currentSize);
+            return;
+        }
+        if (currentSize == currentCapacity){
+            if (!resize()){
+                return;
+            }
+        }
+
+        // Shift elements right
+        for (int i = currentSize; i > index; i--){
+            new (&data[i]) T(data[i - 1]);
+            data[i - 1].~T();
+        }
+
+        // Insert new value
+        new (&data[index]) T(value);
+
+        currentSize++;
+    }
+
+    // Remove element
+    void remove(int index){
+        if (index < 0 || index >= currentSize){
+            ErrorHandler::invalidIndex(index, currentSize);
+            return;
+        }
+        for (int i = index; i < currentSize - 1; i++){
+            data[i].~T();
+            new (&data[i]) T(data[i + 1]);
+            data[i + 1].~T();
+        }
+        data[currentSize - 1].~T();
+        currentSize--;
+    }
+
+    // Get element
+    T get(int index) const{
+        if (index < 0 || index >= currentSize){
+            ErrorHandler::invalidIndex(index, currentSize);
+            return T{};
+        }
+        return data[index];
+    }
+
+    int size() const{
+        return currentSize;
+    }
+
+    bool empty() const{
+        return currentSize == 0;
+    }
+
+    void display() const{
+        for (int i = 0; i < currentSize; i++){
             std::cout << data[i] << " ";
         }
+        std::cout << '\n';
     }
 };
