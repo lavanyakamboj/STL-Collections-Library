@@ -1,9 +1,9 @@
 #pragma once
 
 #include <iostream>
-#include <cstdlib> // used for malloc, free
-#include <new>     // used for placement new
-#include "../utils/ErrorHandler.h"   // ErrorHandler file is called
+#include <cstdlib>                 // used for malloc, free
+#include <new>                     // used for placement new
+#include "../utils/ErrorHandler.h" // ErrorHandler file is called
 
 template <typename T>
 class DynamicArray{
@@ -12,21 +12,26 @@ private:
     int currentSize;
     int currentCapacity;
 
-    void destroyElements(){
-        for(int i = 0; i < currentSize; i++){
+    void destroyElements()
+    {
+        for (int i = 0; i < currentSize; i++)
+        {
             data[i].~T();
         }
     }
 
     // resize logic -- Double the capacity
-    bool resize(){
+    bool resize()
+    {
         int newCapacity = currentCapacity * 2;
         T *newData = static_cast<T *>(malloc(sizeof(T) * newCapacity));
-        if (!newData){
+        if (!newData)
+        { // if memory allocation failed then new have null --
             ErrorHandler::allocationFailed("resize");
             return false;
         }
-        for (int i = 0; i < currentSize; i++){
+        for (int i = 0; i < currentSize; i++)
+        {
             new (&newData[i]) T(data[i]);
         }
         destroyElements();
@@ -37,45 +42,54 @@ private:
     }
 
 public:
-    //default constructor 
-    DynamicArray(){
+    // default constructor
+    DynamicArray()
+    {
         currentSize = 0;
         currentCapacity = 4;
-        data = (T *)malloc(sizeof(T) * currentCapacity);
-        if (data == nullptr){
+        data = static_cast(T *) malloc(sizeof(T) * currentCapacity);
+        if (data == nullptr)
+        {
             ErrorHandler::allocationFailed("constructor");
-            currentCapacity = 0;
+            currentCapacity = 0; // to avoide any garbage value
         }
     }
 
     // Copy Constructor
-    DynamicArray(const DynamicArray &other){
+    DynamicArray(const DynamicArray &other)
+    {
         currentSize = other.currentSize;
         currentCapacity = other.currentCapacity;
         data = (T *)malloc(sizeof(T) * currentCapacity);
-        if (data == nullptr){
+        if (data == nullptr)
+        {
             ErrorHandler::allocationFailed("copy constructor");
             currentSize = 0;
             currentCapacity = 0;
             return;
         }
-        for (int i = 0; i < currentSize; i++){
+        for (int i = 0; i < currentSize; i++)
+        {
             new (&data[i]) T(other.data[i]);
         }
     }
 
     // Copy Assignment Operator
-    DynamicArray &operator=(const DynamicArray &other){
-        if (this == &other){
+    DynamicArray &operator=(const DynamicArray &other)
+    {
+        if (this == &other)
+        { // checking if both are same objects
             return *this;
         }
         T *newData = (T *)malloc(sizeof(T) * other.currentCapacity);
-        if (newData == nullptr){
+        if (newData == nullptr)
+        {
             ErrorHandler::allocationFailed("assignment operator");
             return *this;
         }
 
-        for (int i = 0; i < other.currentSize; i++){
+        for (int i = 0; i < other.currentSize; i++)
+        {
             new (&newData[i]) T(other.data[i]);
         }
 
@@ -96,31 +110,39 @@ public:
     }
 
     // Add element at end
-    void append(const T &value){
-        if (currentSize == currentCapacity){
-            if (!resize()){
+    void append(const T &value)
+    {
+        if (currentSize == currentCapacity)
+        {
+            if (!resize())
+            {
                 return;
             }
         }
-        
+
         new (&data[currentSize]) T(value);
         currentSize++;
     }
 
     // Insert at specific position
-    void insert(int index, const T &value){
-        if (index < 0 || index > currentSize){
+    void insert(int index, const T &value)
+    {
+        if (index < 0 || index > currentSize)
+        {
             ErrorHandler::invalidIndex(index, currentSize);
             return;
         }
-        if (currentSize == currentCapacity){
-            if (!resize()){
+        if (currentSize == currentCapacity)
+        {
+            if (!resize())
+            {
                 return;
             }
         }
 
         // Shift elements right
-        for (int i = currentSize; i > index; i--){
+        for (int i = currentSize; i > index; i--)
+        {
             new (&data[i]) T(data[i - 1]);
             data[i - 1].~T();
         }
@@ -131,40 +153,48 @@ public:
         currentSize++;
     }
 
-    // Remove element
-    void remove(int index){
-        if (index < 0 || index >= currentSize){
+    void remove(int index)
+    {
+        if (index < 0 || index >= currentSize)
+        {
             ErrorHandler::invalidIndex(index, currentSize);
             return;
         }
-        for (int i = index; i < currentSize - 1; i++){
-            data[i].~T();
-            new (&data[i]) T(data[i + 1]);
-            data[i + 1].~T();
+        for (int i = index; i < currentSize - 1; i++)
+        {
+            data[i].~T();                  
+            new (&data[i]) T(data[i + 1]); 
         }
+
         data[currentSize - 1].~T();
         currentSize--;
     }
 
     // Get element
-    T get(int index) const{
-        if (index < 0 || index >= currentSize){
+    T get(int index) const
+    {
+        if (index < 0 || index >= currentSize)
+        {
             ErrorHandler::invalidIndex(index, currentSize);
             return T{};
         }
         return data[index];
     }
 
-    int size() const{
+    int size() const
+    {
         return currentSize;
     }
 
-    bool empty() const{
-        return currentSize == 0;
+    bool empty() const
+    {
+        return currentSize == 0; //comparision trur or false
     }
 
-    void display() const{
-        for (int i = 0; i < currentSize; i++){
+    void display() const
+    {
+        for (int i = 0; i < currentSize; i++)
+        {
             std::cout << data[i] << " ";
         }
         std::cout << '\n';
