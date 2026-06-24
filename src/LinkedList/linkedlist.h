@@ -38,15 +38,13 @@ private:
         currentSize = 0;
     }
 
-    Node *getNode(int index) const
+    Node *getNode(int index) const  // return complete node 
     {
         if (index < 0 || index >= currentSize)
         {
             throw std::out_of_range("Index out of range");
         }
-
         Node *curr = head;
-
         for (int i = 0; i < index; i++)
         {
             curr = curr->next;
@@ -133,30 +131,55 @@ public:
             tail->next = node;
             tail = node;
         }
+        currentSize++;
+    }
 
+    // insert at a particular poition
+    void insert(int index, const T &value)
+    {
+        if (index < 0 || index > currentSize)
+        {
+            ErrorHandler::invalidIndex(index, currentSize);
+            return;
+        }
+
+        // insert at Beginning
+        if (index == 0)
+        {
+            insertFront(value);
+            return;
+        }
+
+        // insert at End
+        if (index == currentSize)
+        {
+            insertBack(value);
+            return;
+        }
+
+        // Middle
+        Node *prev = getNode(index - 1);
+        Node *node = new Node(value);
+        node->next = prev->next;
+        prev->next = node;
         currentSize++;
     }
 
     // Remove element at index
-    void remove(int index)
-    {
-        if (index < 0 || index >= currentSize)
-            throw std::out_of_range("Invalid index");
-
+    void remove(int index){
+        if (index < 0 || index >= currentSize){
+            ErrorHandler::invalidIndex(index, currentSize);
+            return;
+        }
         Node *toDelete = nullptr;
-
-        if (index == 0)
-        {
+        if (index == 0){
             toDelete = head;
             head = head->next;
-
             if (head == nullptr)
                 tail = nullptr;
         }
-        else
-        {
+        else{
             Node *prev = getNode(index - 1);
-
             toDelete = prev->next;
             prev->next = toDelete->next;
 
@@ -169,20 +192,17 @@ public:
     }
 
     // Get (non-const)
-    T &get(int index)
-    {
+    T &get(int index){  // return the node value 
         return getNode(index)->value;
     }
 
     // Get (const)
-    const T &get(int index) const
-    {
+    const T &get(int index) const{
         return getNode(index)->value;
     }
 
     // Display list
-    void display() const
-    {
+    void display() const{
         Node *curr = head;
 
         while (curr)
