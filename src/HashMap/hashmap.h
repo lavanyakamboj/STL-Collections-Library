@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <string>
+
 #include "../DynamicArray/DynamicArray.h"
 #include "../LinkedList/linkedlist.h"
 
@@ -59,13 +60,12 @@ private:
     {
         return hashFunction(key) % bucketCount;
     }
-    
 
 public:
     // constructor
-    HashMap(int bucketsSize = 8)
+    HashMap()
     {
-        bucketCount = bucketsSize;
+        bucketCount = 8;
         currentSize = 0;
 
         for (int i = 0; i < bucketCount; i++)
@@ -82,5 +82,104 @@ public:
     bool isEmpty() const
     {
         return currentSize == 0;
+    }
+
+    void insert(const KeyType &key, const ValueType &value)
+    {
+        int bucketIndex = getBucketIndex(key);
+
+        LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
+        for (int i = 0; i < bucket.size(); i++)
+        {
+            if (bucket.get(i).key == key)
+            {
+                bucket.get(i).value = value;
+                return;
+            }
+        }
+        bucket.insertBack(Entry(key, value));
+        currentSize++;
+    }
+
+    bool containsKey(const KeyType &key) const
+    {
+        int bucketIndex = getBucketIndex(key);
+        const LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
+        for (int i = 0; i < bucket.size(); i++)
+        {
+            if (bucket.get(i).key == key)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    ValueType *get(const KeyType &key)
+    {
+        int bucketIndex = getBucketIndex(key);
+        LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
+
+        for (int i = 0; i < bucket.size(); i++)
+        {
+            if (bucket.get(i).key == key)
+            {
+                return &(bucket.get(i).value);
+            }
+        }
+
+        return nullptr;
+    }
+
+    void remove(const KeyType &key)
+    {
+        int bucketIndex = getBucketIndex(key);
+
+        LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
+
+        for (int i = 0; i < bucket.size(); i++)
+        {
+            if (bucket.get(i).key == key)
+            {
+                bucket.remove(i);
+                currentSize--;
+                return;
+            }
+        }
+    }
+
+    void clear()
+    {
+        for (int i = 0; i < bucketCount; i++)
+        {
+            buckets.getRef(i).clear();
+        }
+
+        currentSize = 0;
+    }
+
+    void display() const
+    {
+        for (int i = 0; i < bucketCount; i++)
+        {
+            std::cout << "Bucket "
+                      << i
+                      << ": ";
+
+            const LinkedList<Entry> &bucket =
+                buckets.getRef(i);
+
+            for (int j = 0; j < bucket.size(); j++)
+            {
+                std::cout
+                    << "("
+                    << bucket.get(j).key
+                    << ", "
+                    << bucket.get(j).value
+                    << ") ";
+            }
+
+            std::cout << '\n';
+        }
     }
 };
