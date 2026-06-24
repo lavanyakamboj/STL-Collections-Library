@@ -15,7 +15,7 @@ I studied and researched how `malloc`, `calloc`, and `free` work in C/C++. I als
 ## Outcome
 Gained a basic understanding of dynamic memory allocation and deallocation. Understood how memory is managed manually and how constructors and destructors relate to resource handling.
 
-
+<br><br>
 
 # Session 2 : Dynamic Array
 
@@ -38,6 +38,7 @@ I understood the difference between memory allocation and object initialization.
 - Placement New can be used to manually call a constructor on allocated memory.
 - When using Placement New, the destructor must also be called manually before freeing the memory.
 
+<br><br>
 
 
 # Session 3 : Linked List 
@@ -48,7 +49,7 @@ I understood the difference between memory allocation and object initialization.
 ---
 
 ## Goal  
-Implement `insertFront()`, `insertBack()`,`display()` for the singley linked list
+Implement `insertFront()`, `insertBack()`,`display()` for the singley linked list 
 
 ---
 
@@ -71,3 +72,45 @@ Both functions now work correctly.
 - `insertFront()` adds elements in reverse order  
 - `insertBack()` maintains insertion order  
 - `currentSize` increments properly in both cases  
+
+<br><br>
+
+# Session 4 : Linked List  
+## Date: June 24  
+**Duration:**  60 minutes  
+
+---
+
+## Goal  
+Add `tail pointer`, `remove()`, `get()`, `copy constructor` and `copy assignment` to the linked list.
+
+---
+
+## Problems Encountered  
+
+### Problem 1 — `insertBack()` was slow  
+Earlier I was going through the whole list every time to reach the last node.  
+I added a **tail pointer** so now it directly points to the last node and insertBack() works without looping.
+
+---
+
+### Problem 2 — destroyAll() issue  
+After deleting the list, tail was not set to nullptr.  
+So even after cleanup, tail was pointing to invalid memory.
+
+---
+
+## What I Tried  
+
+- Added tail pointer and updated it in insert and remove functions  
+- Made sure tail is updated when last node is removed  
+- Wrote getNode() helper to avoid repeating traversal code   
+
+---
+
+## Outcome  
+
+- insertBack() is now fast (no loop, O(1))  
+- remove() works correctly in all cases  
+- get() works properly and returns reference    
+- No memory issues and destructor cleans everything properly  
