@@ -6,7 +6,8 @@
 #include "../utils/ErrorHandler.h" // ErrorHandler file is called
 
 template <typename T>
-class DynamicArray{
+class DynamicArray
+{
 private:
     T *data;
     int currentSize;
@@ -26,7 +27,7 @@ private:
         int newCapacity = currentCapacity * 2;
         T *newData = static_cast<T *>(malloc(sizeof(T) * newCapacity));
         if (!newData)
-        { // if memory allocation failed then new have null --
+        { // if memory allocation failed then newData have null --
             ErrorHandler::allocationFailed("resize");
             return false;
         }
@@ -47,20 +48,33 @@ public:
     {
         currentSize = 0;
         currentCapacity = 4;
-        data = static_cast(T *) malloc(sizeof(T) * currentCapacity);
+        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
         if (data == nullptr)
         {
             ErrorHandler::allocationFailed("constructor");
             currentCapacity = 0; // to avoide any garbage value
         }
     }
+    // parameterised constructor
+    DynamicArray(int capacity)
+    {
+        currentSize = 0;
+        currentCapacity = capacity;
 
+        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
+
+        if (data == nullptr)
+        {
+            ErrorHandler::allocationFailed("constructor");
+            currentCapacity = 0;
+        }
+    }
     // Copy Constructor
     DynamicArray(const DynamicArray &other)
     {
         currentSize = other.currentSize;
         currentCapacity = other.currentCapacity;
-        data = (T *)malloc(sizeof(T) * currentCapacity);
+        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
         if (data == nullptr)
         {
             ErrorHandler::allocationFailed("copy constructor");
@@ -162,8 +176,8 @@ public:
         }
         for (int i = index; i < currentSize - 1; i++)
         {
-            data[i].~T();                  
-            new (&data[i]) T(data[i + 1]); 
+            data[i].~T();
+            new (&data[i]) T(data[i + 1]);
         }
 
         data[currentSize - 1].~T();
@@ -186,9 +200,31 @@ public:
         return currentSize;
     }
 
+    int capacity() const
+    {
+        return currentCapacity;
+    }
+
+    void clear()
+    {
+        destroyElements();
+        currentSize = 0;
+    }
+
     bool empty() const
     {
-        return currentSize == 0; //comparision trur or false
+        return currentSize == 0; // comparision trur or false
+    }
+
+    void set(int index, const T &value)
+    {
+        if (index < 0 || index >= currentSize)
+        {
+            ErrorHandler::invalidIndex(index, currentSize);
+            return;
+        }
+
+        data[index] = value;
     }
 
     void display() const
@@ -198,5 +234,31 @@ public:
             std::cout << data[i] << " ";
         }
         std::cout << '\n';
+    }
+    
+    //  for hash map
+    const T &getRef(int index) const
+    {
+        if (index < 0 || index >= currentSize)
+        {
+            ErrorHandler::invalidIndex(index, currentSize);
+            static T dummy{};
+            return dummy;
+        }
+
+        return data[index];
+    }
+
+    T &getRef(int index)
+    {
+        if (index < 0 || index >= currentSize)
+        {
+            ErrorHandler::invalidIndex(index, currentSize);
+
+            static T dummy{};
+            return dummy;
+        }
+
+        return data[index];
     }
 };

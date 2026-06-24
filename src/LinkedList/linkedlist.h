@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <stdexcept>
+#include "../utils/ErrorHandler.h" // ErrorHandler file is called
 
 template <typename T>
 class LinkedList
@@ -11,11 +12,7 @@ private:
         T value;
         Node *next;
 
-        Node(const T &val)
-        {
-            value = val;
-            next = nullptr;
-        }
+        Node(const T &val) : value(val), next(nullptr) {}
     };
 
     Node *head;
@@ -38,7 +35,7 @@ private:
         currentSize = 0;
     }
 
-    Node *getNode(int index) const  // return complete node 
+    Node *getNode(int index) const // return complete node
     {
         if (index < 0 || index >= currentSize)
         {
@@ -117,7 +114,7 @@ public:
         currentSize++;
     }
 
-    // Insert Back (O(1)) ✔ FIXED
+    // Insert Back 
     void insertBack(const T &value)
     {
         Node *node = new Node(value);
@@ -166,19 +163,23 @@ public:
     }
 
     // Remove element at index
-    void remove(int index){
-        if (index < 0 || index >= currentSize){
+    void remove(int index)
+    {
+        if (index < 0 || index >= currentSize)
+        {
             ErrorHandler::invalidIndex(index, currentSize);
             return;
         }
         Node *toDelete = nullptr;
-        if (index == 0){
+        if (index == 0)
+        {
             toDelete = head;
             head = head->next;
             if (head == nullptr)
                 tail = nullptr;
         }
-        else{
+        else
+        {
             Node *prev = getNode(index - 1);
             toDelete = prev->next;
             prev->next = toDelete->next;
@@ -192,17 +193,20 @@ public:
     }
 
     // Get (non-const)
-    T &get(int index){  // return the node value 
+    T &get(int index)
+    { // return the node value
         return getNode(index)->value;
     }
 
     // Get (const)
-    const T &get(int index) const{
+    const T &get(int index) const
+    {
         return getNode(index)->value;
     }
 
     // Display list
-    void display() const{
+    void display() const
+    {
         Node *curr = head;
 
         while (curr)
@@ -222,6 +226,12 @@ public:
     int size() const
     {
         return currentSize;
+    }
+
+    // delete all elements 
+    void clear()
+    {
+        destroyAll();
     }
 
     // Empty check
