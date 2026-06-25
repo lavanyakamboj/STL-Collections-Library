@@ -1,264 +1,101 @@
 #pragma once
 
 #include <iostream>
-#include <cstdlib>                 // used for malloc, free
-#include <new>                     // used for placement new
-#include "../utils/ErrorHandler.h" // ErrorHandler file is called
+#include <cstdlib>
+#include <stdexcept>
 
-template <typename T>
-class DynamicArray
-{
+template<typename T>
+class DynamicArray {
 private:
-    T *data;
+    T* data;
     int currentSize;
     int currentCapacity;
 
-    void destroyElements()
-    {
-        for (int i = 0; i < currentSize; i++)
-        {
-            data[i].~T();
+    void resize(){
+        if(currentCapacity <= 0){
+            throw std::runtime_error("Invalid capacity");
         }
-    }
-
-    // resize logic -- Double the capacity
-    bool resize()
-    {
         int newCapacity = currentCapacity * 2;
-        T *newData = static_cast<T *>(malloc(sizeof(T) * newCapacity));
-        if (!newData)
-        { // if memory allocation failed then newData have null --
-            ErrorHandler::allocationFailed("resize");
-            return false;
+        T* newData = (T*)malloc(sizeof(T) * newCapacity);
+        if(newData == nullptr){
+            throw std::runtime_error("Memory allocation failed in resize");
         }
-        for (int i = 0; i < currentSize; i++)
-        {
-            new (&newData[i]) T(data[i]);
+        for(int i = 0; i < currentSize; i++){
+            newData[i] = data[i];
         }
-        destroyElements();
         free(data);
         data = newData;
         currentCapacity = newCapacity;
-        return true;
     }
 
 public:
-    // default constructor
-    DynamicArray()
-    {
+    DynamicArray(){
         currentSize = 0;
         currentCapacity = 4;
-        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
-        if (data == nullptr)
-        {
-            ErrorHandler::allocationFailed("constructor");
-            currentCapacity = 0; // to avoide any garbage value
-        }
-    }
-    // parameterised constructor
-    DynamicArray(int capacity)
-    {
-        currentSize = 0;
-        currentCapacity = capacity;
-
-        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
-
-        if (data == nullptr)
-        {
-            ErrorHandler::allocationFailed("constructor");
-            currentCapacity = 0;
-        }
-    }
-    // Copy Constructor
-    DynamicArray(const DynamicArray &other)
-    {
-        currentSize = other.currentSize;
-        currentCapacity = other.currentCapacity;
-        data = static_cast<T *>(malloc(sizeof(T) * currentCapacity));
-        if (data == nullptr)
-        {
-            ErrorHandler::allocationFailed("copy constructor");
-            currentSize = 0;
-            currentCapacity = 0;
-            return;
-        }
-        for (int i = 0; i < currentSize; i++)
-        {
-            new (&data[i]) T(other.data[i]);
+        data = (T*)calloc(currentCapacity, sizeof(T));
+        if(data == nullptr){
+            throw std::runtime_error("Memory allocation failed in constructor");
         }
     }
 
-    // Copy Assignment Operator
-    DynamicArray &operator=(const DynamicArray &other)
-    {
-        if (this == &other)
-        { // checking if both are same objects
-            return *this;
-        }
-        T *newData = (T *)malloc(sizeof(T) * other.currentCapacity);
-        if (newData == nullptr)
-        {
-            ErrorHandler::allocationFailed("assignment operator");
-            return *this;
-        }
-
-        for (int i = 0; i < other.currentSize; i++)
-        {
-            new (&newData[i]) T(other.data[i]);
-        }
-
-        destroyElements();
+    ~DynamicArray(){
         free(data);
-
-        data = newData;
-        currentSize = other.currentSize;
-        currentCapacity = other.currentCapacity;
-        return *this;
+        data = nullptr;
     }
 
-    // Destructor
-    ~DynamicArray()
-    {
-        destroyElements();
-        free(data);
-    }
-
-    // Add element at end
-    void append(const T &value)
-    {
-        if (currentSize == currentCapacity)
-        {
-            if (!resize())
-            {
-                return;
-            }
+    void append(const T& value){
+        if(data == nullptr){
+            throw std::runtime_error("Array not initialized");
         }
+        if(currentSize == currentCapacity){
+            resize();
+        }
+        data[currentSize++] = value;
+    }
 
-        new (&data[currentSize]) T(value);
+    void insert(int index, const T& value){
+        if(index < 0 || index > currentSize){
+            throw std::out_of_range("Invalid index");
+        }
+        if(currentSize == currentCapacity){
+            resize();
+        }
+        for(int i = currentSize; i > index; i--){
+            data[i] = data[i - 1];
+        }
+        data[index] = value;
         currentSize++;
     }
 
-    // Insert at specific position
-    void insert(int index, const T &value)
-    {
-        if (index < 0 || index > currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-            return;
+    void remove(int index){
+        if(currentSize == 0){
+            throw std::runtime_error("Container empty");
         }
-        if (currentSize == currentCapacity)
-        {
-            if (!resize())
-            {
-                return;
-            }
+        if(index < 0 || index >= currentSize){
+            throw std::out_of_range("Invalid index");
         }
-
-        // Shift elements right
-        for (int i = currentSize; i > index; i--)
-        {
-            new (&data[i]) T(data[i - 1]);
-            data[i - 1].~T();
+        for(int i = index; i < currentSize - 1; i++){
+            data[i] = data[i + 1];
         }
-
-        // Insert new value
-        new (&data[index]) T(value);
-
-        currentSize++;
-    }
-
-    void remove(int index)
-    {
-        if (index < 0 || index >= currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-            return;
-        }
-        for (int i = index; i < currentSize - 1; i++)
-        {
-            data[i].~T();
-            new (&data[i]) T(data[i + 1]);
-        }
-
-        data[currentSize - 1].~T();
         currentSize--;
     }
 
-    // Get element
-    T get(int index) const
-    {
-        if (index < 0 || index >= currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-            return T{};
+    T get(int index) const{
+        if (index < 0 || index >= currentSize){
+            throw std::out_of_range("Invalid index");
         }
         return data[index];
     }
 
-    int size() const
-    {
+    int size() const{
         return currentSize;
     }
 
-    int capacity() const
-    {
+    int capacity() const{
         return currentCapacity;
     }
 
-    void clear()
-    {
-        destroyElements();
-        currentSize = 0;
-    }
-
-    bool empty() const
-    {
-        return currentSize == 0; // comparision trur or false
-    }
-
-    void set(int index, const T &value)
-    {
-        if (index < 0 || index >= currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-            return;
-        }
-
-        data[index] = value;
-    }
-
-    void display() const
-    {
-        for (int i = 0; i < currentSize; i++)
-        {
-            std::cout << data[i] << " ";
-        }
-        std::cout << '\n';
-    }
-    
-    //  for hash map
-    const T &getRef(int index) const
-    {
-        if (index < 0 || index >= currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-            static T dummy{};
-            return dummy;
-        }
-
-        return data[index];
-    }
-
-    T &getRef(int index)
-    {
-        if (index < 0 || index >= currentSize)
-        {
-            ErrorHandler::invalidIndex(index, currentSize);
-
-            static T dummy{};
-            return dummy;
-        }
-
-        return data[index];
+    bool isEmpty() const{
+        return currentSize == 0;
     }
 };

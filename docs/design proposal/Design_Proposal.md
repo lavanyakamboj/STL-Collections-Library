@@ -82,10 +82,11 @@ Copy all the elements of an array into an existing array giving O(n) time.
 Adds an element at the end.
 
 Resizing is not occurred every time it only occurs sometime causing O(n), otherwise just insert at end giving O(1).
+![amortised](amortised.jpg)
 
 ### insert() → O(n)
 
-Inserts an element at a specific position by shifting elements and shifting gave O(n) time.
+Inserts an element at a specific position by shifting elements to the right and shifting gave O(n) time.
 
 ### remove() → O(n)
 

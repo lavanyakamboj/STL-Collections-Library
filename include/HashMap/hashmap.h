@@ -102,7 +102,7 @@ private:
     // hash for long long
     size_t hashFunction(long long key) const
     {
-        return static_cast<size_t>(key);
+        return static_cast<size_t>(key < 0 ? -key : key);
     }
 
     // hash for string
@@ -134,6 +134,7 @@ private:
 
         return hash;
     }
+    
     // final bucket index
     size_t getBucketIndex(const KeyType &key) const
     {
@@ -169,7 +170,7 @@ public:
 
         LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
 
-        for (int i = 0; i < bucket.size(); i++)
+        for (int i = 0; i < bucket.size(); i++) // size is method for the linked list 
         {
             if (bucket.get(i).key == key)
             {
