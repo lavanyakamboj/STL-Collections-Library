@@ -1,4 +1,5 @@
 // Node constructor
+
 template <typename T>
 LinkedList<T>::Node::Node(const T &val)
     : value(val), next(nullptr)

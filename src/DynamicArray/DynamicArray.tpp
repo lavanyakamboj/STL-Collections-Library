@@ -1,4 +1,5 @@
 template <typename T>
+
 void DynamicArray<T>::destroyElements()
 {
     for (int i = 0; i < currentSize; i++)
