@@ -1,13 +1,19 @@
-template <typename T>
+#include <type_traits>
 
+// Destroy elements
+template <typename T>
 void DynamicArray<T>::destroyElements()
 {
-    for (int i = 0; i < currentSize; i++)
+    if constexpr (!std::is_trivially_destructible_v<T>)
     {
-        data[i].~T();
+        for (int i = 0; i < currentSize; i++)
+        {
+            data[i].~T();
+        }
     }
 }
 
+// Resize array
 template <typename T>
 bool DynamicArray<T>::resize()
 {
@@ -35,6 +41,7 @@ bool DynamicArray<T>::resize()
     return true;
 }
 
+// Default constructor
 template <typename T>
 DynamicArray<T>::DynamicArray()
 {
@@ -50,6 +57,7 @@ DynamicArray<T>::DynamicArray()
     }
 }
 
+// Parameterized constructor
 template <typename T>
 DynamicArray<T>::DynamicArray(int capacity)
 {
@@ -65,6 +73,7 @@ DynamicArray<T>::DynamicArray(int capacity)
     }
 }
 
+// Copy constructor
 template <typename T>
 DynamicArray<T>::DynamicArray(const DynamicArray &other)
 {
@@ -87,6 +96,7 @@ DynamicArray<T>::DynamicArray(const DynamicArray &other)
     }
 }
 
+// Assignment operator
 template <typename T>
 DynamicArray<T> &DynamicArray<T>::operator=(const DynamicArray &other)
 {
@@ -118,6 +128,7 @@ DynamicArray<T> &DynamicArray<T>::operator=(const DynamicArray &other)
     return *this;
 }
 
+// Destructor
 template <typename T>
 DynamicArray<T>::~DynamicArray()
 {
@@ -125,6 +136,7 @@ DynamicArray<T>::~DynamicArray()
     free(data);
 }
 
+// Append element
 template <typename T>
 void DynamicArray<T>::append(const T &value)
 {
@@ -140,6 +152,7 @@ void DynamicArray<T>::append(const T &value)
     currentSize++;
 }
 
+// Insert element
 template <typename T>
 void DynamicArray<T>::insert(int index, const T &value)
 {
@@ -167,6 +180,7 @@ void DynamicArray<T>::insert(int index, const T &value)
     currentSize++;
 }
 
+// Remove element
 template <typename T>
 void DynamicArray<T>::remove(int index)
 {
@@ -186,6 +200,7 @@ void DynamicArray<T>::remove(int index)
     currentSize--;
 }
 
+// Get element
 template <typename T>
 T DynamicArray<T>::get(int index) const
 {
@@ -198,18 +213,21 @@ T DynamicArray<T>::get(int index) const
     return data[index];
 }
 
+// Get size
 template <typename T>
 int DynamicArray<T>::size() const
 {
     return currentSize;
 }
 
+// Get capacity
 template <typename T>
 int DynamicArray<T>::capacity() const
 {
     return currentCapacity;
 }
 
+// Clear array
 template <typename T>
 void DynamicArray<T>::clear()
 {
@@ -217,12 +235,14 @@ void DynamicArray<T>::clear()
     currentSize = 0;
 }
 
+// Check if empty
 template <typename T>
 bool DynamicArray<T>::empty() const
 {
     return currentSize == 0;
 }
 
+// Update element
 template <typename T>
 void DynamicArray<T>::set(int index, const T &value)
 {
@@ -235,6 +255,7 @@ void DynamicArray<T>::set(int index, const T &value)
     data[index] = value;
 }
 
+// Display elements
 template <typename T>
 void DynamicArray<T>::display() const
 {
@@ -246,6 +267,7 @@ void DynamicArray<T>::display() const
     std::cout << '\n';
 }
 
+// Get const reference
 template <typename T>
 const T &DynamicArray<T>::getRef(int index) const
 {
@@ -259,6 +281,7 @@ const T &DynamicArray<T>::getRef(int index) const
     return data[index];
 }
 
+// Get reference
 template <typename T>
 T &DynamicArray<T>::getRef(int index)
 {

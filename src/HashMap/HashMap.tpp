@@ -1,5 +1,6 @@
 #pragma once
 
+// Entry constructor
 template <typename KeyType, typename ValueType>
 HashMap<KeyType, ValueType>::Entry::Entry(const KeyType &k, const ValueType &v)
 {
@@ -7,18 +8,21 @@ HashMap<KeyType, ValueType>::Entry::Entry(const KeyType &k, const ValueType &v)
     value = v;
 }
 
+// Compare two entries
 template <typename KeyType, typename ValueType>
 bool HashMap<KeyType, ValueType>::Entry::operator==(const Entry &other) const
 {
     return key == other.key;
 }
 
+// Calculate load factor
 template <typename KeyType, typename ValueType>
 float HashMap<KeyType, ValueType>::loadFactor() const
 {
     return static_cast<float>(currentSize) / bucketCount;
 }
 
+// Resize and rehash
 template <typename KeyType, typename ValueType>
 void HashMap<KeyType, ValueType>::resize()
 {
@@ -48,18 +52,21 @@ void HashMap<KeyType, ValueType>::resize()
     }
 }
 
+// Hash function for int
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(int key) const
 {
     return static_cast<size_t>(key < 0 ? -key : key);
 }
 
+// Hash function for char
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(char key) const
 {
     return static_cast<size_t>(static_cast<unsigned char>(key));
 }
 
+// Hash function for float
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(float key) const
 {
@@ -68,6 +75,7 @@ size_t HashMap<KeyType, ValueType>::hashFunction(float key) const
     return static_cast<size_t>(bits);
 }
 
+// Hash function for double
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(double key) const
 {
@@ -76,12 +84,14 @@ size_t HashMap<KeyType, ValueType>::hashFunction(double key) const
     return static_cast<size_t>(bits);
 }
 
+// Hash function for long long
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(long long key) const
 {
     return static_cast<size_t>(key < 0 ? -key : key);
 }
 
+// Hash function for string
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(const std::string &key) const
 {
@@ -95,6 +105,7 @@ size_t HashMap<KeyType, ValueType>::hashFunction(const std::string &key) const
     return hash;
 }
 
+// Generic hash function
 template <typename KeyType, typename ValueType>
 template <typename T>
 size_t HashMap<KeyType, ValueType>::hashFunction(const T &key) const
@@ -112,12 +123,14 @@ size_t HashMap<KeyType, ValueType>::hashFunction(const T &key) const
     return hash;
 }
 
+// Get bucket index
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::getBucketIndex(const KeyType &key) const
 {
     return hashFunction(key) % bucketCount;
 }
 
+// Constructor
 template <typename KeyType, typename ValueType>
 HashMap<KeyType, ValueType>::HashMap()
 {
@@ -130,18 +143,52 @@ HashMap<KeyType, ValueType>::HashMap()
     }
 }
 
+// Copy constructor
+template <typename KeyType, typename ValueType>
+HashMap<KeyType, ValueType>::HashMap(const HashMap &other)
+{
+    bucketCount = other.bucketCount;
+    currentSize = other.currentSize;
+    buckets = other.buckets;
+}
+
+// Assignment operator
+template <typename KeyType, typename ValueType>
+HashMap<KeyType, ValueType> &
+HashMap<KeyType, ValueType>::operator=(const HashMap &other)
+{
+    if (this != &other)
+    {
+        bucketCount = other.bucketCount;
+        currentSize = other.currentSize;
+        buckets = other.buckets;
+    }
+
+    return *this;
+}
+
+// Destructor
+template <typename KeyType, typename ValueType>
+HashMap<KeyType, ValueType>::~HashMap()
+{
+    clear();
+}
+
+// Get current size
 template <typename KeyType, typename ValueType>
 int HashMap<KeyType, ValueType>::size() const
 {
     return currentSize;
 }
 
+// Check if empty
 template <typename KeyType, typename ValueType>
 bool HashMap<KeyType, ValueType>::isEmpty() const
 {
     return currentSize == 0;
 }
 
+// Insert key-value pair
 template <typename KeyType, typename ValueType>
 void HashMap<KeyType, ValueType>::insert(const KeyType &key, const ValueType &value)
 {
@@ -167,6 +214,7 @@ void HashMap<KeyType, ValueType>::insert(const KeyType &key, const ValueType &va
     }
 }
 
+// Check if key exists
 template <typename KeyType, typename ValueType>
 bool HashMap<KeyType, ValueType>::containsKey(const KeyType &key) const
 {
@@ -185,6 +233,7 @@ bool HashMap<KeyType, ValueType>::containsKey(const KeyType &key) const
     return false;
 }
 
+// Get value by key
 template <typename KeyType, typename ValueType>
 ValueType *HashMap<KeyType, ValueType>::get(const KeyType &key)
 {
@@ -203,6 +252,7 @@ ValueType *HashMap<KeyType, ValueType>::get(const KeyType &key)
     return nullptr;
 }
 
+// Remove key-value pair
 template <typename KeyType, typename ValueType>
 void HashMap<KeyType, ValueType>::remove(const KeyType &key)
 {
@@ -221,6 +271,7 @@ void HashMap<KeyType, ValueType>::remove(const KeyType &key)
     }
 }
 
+// Clear all elements
 template <typename KeyType, typename ValueType>
 void HashMap<KeyType, ValueType>::clear()
 {
@@ -232,6 +283,7 @@ void HashMap<KeyType, ValueType>::clear()
     currentSize = 0;
 }
 
+// Display all elements
 template <typename KeyType, typename ValueType>
 void HashMap<KeyType, ValueType>::display() const
 {
