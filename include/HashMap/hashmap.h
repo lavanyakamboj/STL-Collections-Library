@@ -43,6 +43,9 @@ private:
 
 public:
     HashMap();
+    HashMap(const HashMap &other);
+    HashMap &operator=(const HashMap &other);
+    ~HashMap();
 
     int size() const;
     bool isEmpty() const;
