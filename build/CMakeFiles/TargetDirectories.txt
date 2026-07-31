@@ -1,0 +1,3 @@
+C:/Users/PARMAL SINGH/OneDrive/Desktop/collections_STL/build/CMakeFiles/collections_STL.dir
+C:/Users/PARMAL SINGH/OneDrive/Desktop/collections_STL/build/CMakeFiles/edit_cache.dir
+C:/Users/PARMAL SINGH/OneDrive/Desktop/collections_STL/build/CMakeFiles/rebuild_cache.dir

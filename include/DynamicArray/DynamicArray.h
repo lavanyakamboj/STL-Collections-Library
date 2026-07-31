@@ -3,6 +3,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <new>
+#include <type_traits>
 #include "../utils/ErrorHandler.h"
 
 template <typename T>

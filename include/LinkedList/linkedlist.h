@@ -12,8 +12,8 @@ private:
         T value;
         Node *next;
 
-        Node(const T &val);
-    };
+        Node(const T &val); 
+    };                      
 
     Node *head;
     Node *tail;

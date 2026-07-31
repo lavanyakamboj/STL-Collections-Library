@@ -56,7 +56,9 @@ void HashMap<KeyType, ValueType>::resize()
 template <typename KeyType, typename ValueType>
 size_t HashMap<KeyType, ValueType>::hashFunction(int key) const
 {
-    return static_cast<size_t>(key < 0 ? -key : key);
+    unsigned int hash = static_cast<unsigned int>(key);
+    hash ^= (hash >> 16);
+    return static_cast<size_t>(hash);
 }
 
 // Hash function for char
@@ -110,17 +112,24 @@ template <typename KeyType, typename ValueType>
 template <typename T>
 size_t HashMap<KeyType, ValueType>::hashFunction(const T &key) const
 {
-    const unsigned char *bytes =
-        reinterpret_cast<const unsigned char *>(&key);
-
-    size_t hash = 0;
-
-    for (size_t i = 0; i < sizeof(T); i++)
+    if constexpr (requires { key.hash(); })
     {
-        hash = hash * 31 + bytes[i];
+        return hashFunction(key.hash());
     }
+    else
+    {
+        const unsigned char *bytes =
+            reinterpret_cast<const unsigned char *>(&key);
 
-    return hash;
+        size_t hash = 0;
+
+        for (size_t i = 0; i < sizeof(T); i++)
+        {
+            hash = hash * 31 + bytes[i];
+        }
+
+        return hash;
+    }
 }
 
 // Get bucket index
@@ -195,7 +204,7 @@ void HashMap<KeyType, ValueType>::insert(const KeyType &key, const ValueType &va
     int bucketIndex = static_cast<int>(getBucketIndex(key));
 
     LinkedList<Entry> &bucket = buckets.getRef(bucketIndex);
-
+ 
     for (int i = 0; i < bucket.size(); i++)
     {
         if (bucket.get(i).key == key)

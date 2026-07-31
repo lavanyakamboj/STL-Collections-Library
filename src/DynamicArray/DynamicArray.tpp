@@ -1,5 +1,3 @@
-#include <type_traits>
-
 // Destroy elements
 template <typename T>
 void DynamicArray<T>::destroyElements()
